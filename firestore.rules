@@ -1,0 +1,46 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId}
+// Fields:
+//   - uid: string (required) - User's unique ID
+//   - email: string (required) - User's email
+//   - selectedSubjects: array (optional) - List of strings
+//   - interestResponses: map (optional) - Map of question IDs to answers
+//   - predictedCareers: array (optional) - List of career strings
+//   - updatedAt: timestamp (optional) - Last update time
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid is string &&
+             data.email is string &&
+             (!('selectedSubjects' in data) || data.selectedSubjects is list) &&
+             (!('interestResponses' in data) || data.interestResponses is map) &&
+             (!('predictedCareers' in data) || data.predictedCareers is list);
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow delete: if false; // Users cannot delete their profiles for now
+    }
+  }
+}

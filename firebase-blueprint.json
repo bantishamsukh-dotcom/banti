@@ -1,0 +1,24 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user career assessment data",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique identifier for the user" },
+        "email": { "type": "string", "description": "The user's email address" },
+        "selectedSubjects": { "type": "array", "items": { "type": "string" }, "description": "List of subjects chosen by the user" },
+        "interestResponses": { "type": "object", "description": "Map of question IDs to user answers" },
+        "predictedCareers": { "type": "array", "items": { "type": "string" }, "description": "List of predicted career paths" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last time the profile was updated" }
+      },
+      "required": ["uid", "email"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile document"
+    }
+  }
+}
